@@ -9,7 +9,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
 import type { ThemeMode } from "../types/quantum";
 
 interface HistogramChartProps {
@@ -27,9 +26,9 @@ export const HistogramChart: React.FC<HistogramChartProps> = ({
   validBitstrings,
   idealProbabilities,
   displayLabels,
-  theme = "dark",
+  theme = "light",
 }) => {
-  const isLight = theme === "light";
+  const isDark = theme === "dark";
   const validSet = new Set(validBitstrings);
 
   const allKeys = new Set<string>([
@@ -58,50 +57,86 @@ export const HistogramChart: React.FC<HistogramChartProps> = ({
     .slice(0, 12);
 
   return (
-    <div className="w-full h-56 min-w-0">
+    <div className="w-full h-60 min-w-0 pt-1">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={isLight ? "#E2E8F0" : "#1E293B"} />
+        <BarChart data={data} margin={{ top: 12, right: 12, left: -14, bottom: 4 }}>
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke={isDark ? "#3B3259" : "#EAE4D8"}
+            vertical={false}
+          />
           <XAxis
             dataKey="bitstring"
             tick={{
-              fill: isLight ? "#334155" : "#94A3B8",
+              fill: isDark ? "#C8C1D6" : "#49377D",
               fontSize: 11,
               fontFamily: "JetBrains Mono",
+              fontWeight: 600,
             }}
-            axisLine={{ stroke: isLight ? "#CBD5E1" : "#334155" }}
+            axisLine={{ stroke: isDark ? "#4A3F6E" : "#D8C7A5" }}
+            tickLine={false}
           />
           <YAxis
             unit="%"
             domain={[0, 100]}
-            tick={{ fill: isLight ? "#334155" : "#94A3B8", fontSize: 11 }}
-            axisLine={{ stroke: isLight ? "#CBD5E1" : "#334155" }}
+            tick={{
+              fill: isDark ? "#C8C1D6" : "#68636A",
+              fontSize: 11,
+              fontFamily: "Nunito Sans",
+            }}
+            axisLine={{ stroke: isDark ? "#4A3F6E" : "#D8C7A5" }}
+            tickLine={false}
           />
           <Tooltip
-            contentStyle={{
-              backgroundColor: isLight ? "#FFFFFF" : "#0F172A",
-              border: `1px solid ${isLight ? "#CBD5E1" : "#334155"}`,
-              borderRadius: "8px",
-              color: isLight ? "#0F172A" : "#F1F5F9",
-              fontSize: "12px",
+            cursor={{ fill: isDark ? "rgba(255,196,61,0.08)" : "rgba(48,32,100,0.04)" }}
+            content={({ active, payload }) => {
+              if (!active || !payload || !payload.length) return null;
+              const item = payload[0].payload;
+              return (
+                <div
+                  className={`rounded-xl border p-3 shadow-lg text-xs space-y-1 font-sans ${
+                    isDark
+                      ? "bg-[#2D2545] border-[#4A3F6E] text-[#F6F3E9]"
+                      : "bg-[#FFFEFA] border-[#D8C7A5] text-[#27252B]"
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between gap-3 text-sm font-mono">
+                    <span className={isDark ? "text-[#FFC43D]" : "text-[#302064]"}>
+                      {item.bitstring}
+                    </span>
+                    <span
+                      className={`text-[10px] font-sans px-2 py-0.5 rounded-md font-bold ${
+                        item.isValid
+                          ? "bg-[#EAF1E8] text-[#4D6346]"
+                          : "bg-[#FBEAE9] text-[#B54B47]"
+                      }`}
+                    >
+                      {item.isValid ? "VALID" : "INVALID"}
+                    </span>
+                  </div>
+                  <div className="text-[11px] opacity-90">
+                    Measured:{" "}
+                    <span className="font-bold font-mono">{item.probability}%</span> ({item.count} shots)
+                  </div>
+                  {item.ideal > 0 && (
+                    <div className="text-[11px] opacity-90">
+                      Ideal: <span className="font-bold font-mono">{item.ideal}%</span>
+                    </div>
+                  )}
+                </div>
+              );
             }}
-            formatter={(value: number, name: string) => [
-              `${value}%`,
-              name === "probability" ? "Measured" : "Ideal",
-            ]}
           />
-          <Bar dataKey="probability" radius={[4, 4, 0, 0]} maxBarSize={38}>
+          <Bar dataKey="probability" radius={[6, 6, 0, 0]} maxBarSize={40}>
             {data.map((entry) => (
               <Cell
                 key={entry.raw}
                 fill={
                   entry.isValid
-                    ? isLight
-                      ? "#0284C7"
-                      : "#22D3EE"
-                    : isLight
-                      ? "#E11D48"
-                      : "#FB7185"
+                    ? isDark
+                      ? "#FFC43D"
+                      : "#49377D"
+                    : "#C86D69"
                 }
               />
             ))}

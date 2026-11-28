@@ -1,5 +1,5 @@
 import React from "react";
-import { Eraser, Network, Pencil, Sparkles } from "lucide-react";
+import { Check, Eraser, Network, Pencil, Sparkles } from "lucide-react";
 import type { TranslationDict } from "../i18n/translations";
 import type {
   CellCoord,
@@ -36,11 +36,27 @@ interface SudokuBoardProps {
 }
 
 const STATE_COLORS: Record<StateType, string> = {
-  BELL: "#22D3EE",
-  GHZ: "#A78BFA",
-  W: "#34D399",
-  SUPERPOSITION: "#FBBF24",
-  CUSTOM: "#F472B6",
+  BELL: "#E5A923",
+  GHZ: "#786A9F",
+  W: "#718A69",
+  SUPERPOSITION: "#D49A35",
+  CUSTOM: "#49377D",
+};
+
+const STATE_BADGE_TEXT: Record<StateType, string> = {
+  BELL: "#302064",
+  GHZ: "#FFFFFF",
+  W: "#FFFFFF",
+  SUPERPOSITION: "#302064",
+  CUSTOM: "#FFFFFF",
+};
+
+const STATE_BADGE_BG: Record<StateType, string> = {
+  BELL: "#FFC43D",
+  GHZ: "#786A9F",
+  W: "#718A69",
+  SUPERPOSITION: "#FFF0C2",
+  CUSTOM: "#49377D",
 };
 
 function sameCell(a: CellCoord, b: CellCoord): boolean {
@@ -69,7 +85,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
   lastCollapseTrace,
   noteMode,
   showTethers,
-  theme = "dark",
+  theme = "light",
   onCellClick,
   onDigitInput,
   onToggleNoteMode,
@@ -78,10 +94,12 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
   onToggleTethers,
   t,
 }) => {
-  const isLight = theme === "light";
+  const isDark = theme === "dark";
   const spec = getGridSpec(board.length);
   const { size, boxRows, boxCols, symbols } = spec;
-  const activeColor = activeCluster ? STATE_COLORS[activeCluster.state_type] : "#22D3EE";
+  const activeColor = activeCluster ? STATE_COLORS[activeCluster.state_type] : "#E5A923";
+  const activeBadgeBg = activeCluster ? STATE_BADGE_BG[activeCluster.state_type] : "#FFC43D";
+  const activeBadgeText = activeCluster ? STATE_BADGE_TEXT[activeCluster.state_type] : "#302064";
 
   const qubitIndexMap = new Map<string, number>();
   if (activeCluster && showTethers) {
@@ -122,41 +140,44 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
 
   const boardMaxWidthClass =
     size >= 16
-      ? "max-w-[600px]"
+      ? "max-w-[620px]"
       : size >= 12
-        ? "max-w-[560px]"
-        : "max-w-[504px]";
+        ? "max-w-[570px]"
+        : "max-w-[520px]";
 
   const valueTextSizeClass =
     size <= 6
-      ? "text-2xl sm:text-3xl"
+      ? "text-3xl sm:text-4xl"
       : size === 9
-        ? "text-lg sm:text-xl"
+        ? "text-xl sm:text-2xl"
         : size === 12
           ? "text-sm sm:text-base"
           : "text-xs sm:text-sm";
 
   const noteTextSizeClass =
     size <= 6
-      ? "text-[10px] sm:text-xs leading-none"
+      ? "text-[11px] sm:text-xs leading-none"
       : size === 9
-        ? "text-[8px] sm:text-[9px] leading-none"
+        ? "text-[9px] sm:text-[10px] leading-none"
         : size === 12
-          ? "text-[6px] sm:text-[7px] leading-none"
-          : "text-[5px] sm:text-[6px] leading-none";
+          ? "text-[7px] sm:text-[8px] leading-none"
+          : "text-[6px] sm:text-[7px] leading-none";
 
   return (
-    <div className="flex flex-col items-center gap-3 w-full">
+    <div className="flex flex-col items-center gap-4 w-full">
+      {/* Warm Elevated Sudoku Board Frame */}
       <div
-        className={`relative w-full ${boardMaxWidthClass} aspect-square rounded-xl border-2 shadow-2xl overflow-hidden select-none ${
-          isLight
-            ? "border-slate-500 bg-white"
-            : "border-slate-700/90 bg-[#0B1120]"
+        className={`relative w-full ${boardMaxWidthClass} aspect-square rounded-[24px] p-2.5 sm:p-3.5 transition-all duration-200 select-none ${
+          isDark
+            ? "bg-[#27203D] border border-[#4A3F6E] shadow-[0_12px_32px_rgba(12,8,24,0.35)]"
+            : "bg-[#FFFEFA] border border-[#D8C7A5] shadow-[0_10px_32px_rgba(48,32,100,0.08),0_2px_6px_rgba(48,32,100,0.04)]"
         }`}
       >
         {/* Dynamic N×N Grid */}
         <div
-          className="grid w-full h-full"
+          className={`grid w-full h-full rounded-2xl overflow-hidden border-2 ${
+            isDark ? "border-[#5D4F85] bg-[#1E1833]" : "border-[#B8A482] bg-[#FFFFFF]"
+          }`}
           style={{
             gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
             gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
@@ -180,86 +201,107 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               const isBoxBottom = r < size - 1 && (r + 1) % boxRows === 0;
 
               const borderRight = isBoxRight
-                ? isLight
-                  ? "border-r-2 border-r-slate-600"
-                  : "border-r-2 border-r-slate-500/80"
+                ? isDark
+                  ? "border-r-2 border-r-[#5D4F85]"
+                  : "border-r-2 border-r-[#B8A482]"
                 : c < size - 1
-                  ? isLight
-                    ? "border-r border-r-slate-300"
-                    : "border-r border-r-slate-800"
+                  ? isDark
+                    ? "border-r border-r-[#3A3058]"
+                    : "border-r border-r-[#EAE4D8]"
                   : "";
               const borderBottom = isBoxBottom
-                ? isLight
-                  ? "border-b-2 border-b-slate-600"
-                  : "border-b-2 border-b-slate-500/80"
+                ? isDark
+                  ? "border-b-2 border-b-[#5D4F85]"
+                  : "border-b-2 border-b-[#B8A482]"
                 : r < size - 1
-                  ? isLight
-                    ? "border-b border-b-slate-300"
-                    : "border-b border-b-slate-800"
+                  ? isDark
+                    ? "border-b border-b-[#3A3058]"
+                    : "border-b border-b-[#EAE4D8]"
                   : "";
 
               const isEvenBox = (Math.floor(r / boxRows) + Math.floor(c / boxCols)) % 2 === 0;
-              let bgClass = isLight
+
+              let bgClass = isDark
                 ? isEvenBox
-                  ? "bg-white"
-                  : "bg-slate-50/90"
+                  ? "bg-[#241E38]"
+                  : "bg-[#292240]"
                 : isEvenBox
-                  ? "bg-[#0D1426]"
-                  : "bg-[#111A30]";
+                  ? "bg-[#FFFFFF]"
+                  : "bg-[#FAF7EF]";
 
               if (isConflict) {
-                bgClass = isLight
-                  ? "bg-rose-200/85 ring-1 ring-inset ring-rose-500"
-                  : "bg-rose-950/75";
+                bgClass = isDark
+                  ? "bg-[#C86D69]/25 ring-2 ring-inset ring-[#C86D69]"
+                  : "bg-[#FBEAE9] ring-2 ring-inset ring-[#C86D69]";
               } else if (dIdx !== undefined && entanglementMode === "manual") {
-                bgClass = isLight
-                  ? "bg-violet-100 ring-2 ring-inset ring-violet-500"
-                  : "bg-violet-950/65 ring-2 ring-inset ring-violet-400";
+                bgClass = isDark
+                  ? "bg-[#786A9F]/30 ring-2 ring-inset ring-[#AEA2CC]"
+                  : "bg-[#EFEBF7] ring-2 ring-inset ring-[#786A9F]";
               } else if (isSelected) {
                 bgClass =
                   val === 0 && noteMode
-                    ? isLight
-                      ? "bg-amber-100 ring-2 ring-inset ring-amber-500"
-                      : "bg-indigo-950/85 ring-2 ring-inset ring-amber-400"
-                    : isLight
-                      ? "bg-sky-200 ring-2 ring-inset ring-sky-600"
-                      : "bg-cyan-950/80 ring-2 ring-inset ring-cyan-400";
+                    ? isDark
+                      ? "bg-[#FFC43D]/25 ring-2 ring-inset ring-[#FFC43D]"
+                      : "bg-[#FFF0C2] ring-2 ring-inset ring-[#E5A923]"
+                    : isDark
+                      ? "bg-[#FFC43D] ring-2 ring-inset ring-[#302064]"
+                      : "bg-[#FFC43D] ring-2 ring-inset ring-[#302064]/50";
               } else if (isSameDigit) {
-                bgClass = isLight
-                  ? "bg-sky-300/75 ring-1 ring-inset ring-sky-500/70"
-                  : "bg-cyan-500/35 ring-1 ring-inset ring-cyan-300/75";
+                bgClass = isDark
+                  ? "bg-[#FFC43D]/25 ring-1 ring-inset ring-[#FFC43D]/60"
+                  : "bg-[#FFF0C2] ring-1 ring-inset ring-[#E5A923]/60";
               } else if (isPeer) {
-                bgClass = isLight
-                  ? "bg-sky-100/90"
-                  : "bg-slate-700/65";
+                bgClass = isDark
+                  ? "bg-[#342B52]"
+                  : "bg-[#F0EBDD]";
               } else if (qIdx !== undefined) {
-                bgClass = isLight
-                  ? "bg-cyan-50/80 ring-1 ring-inset ring-cyan-500/50"
-                  : "bg-slate-800/80 ring-1 ring-inset ring-cyan-400/45";
+                bgClass = isDark
+                  ? "bg-[#31294B]"
+                  : "bg-[#F6F3E9]";
               }
 
-              const clusterRingClass =
-                qIdx !== undefined && !isSelected && !isConflict && !isSameDigit
-                  ? isLight
-                    ? "ring-1 ring-inset ring-cyan-500/60"
-                    : "ring-1 ring-inset ring-cyan-400/50"
-                  : "";
+              const textClass = isConflict
+                ? isDark
+                  ? "text-[#F0ABA8] font-bold"
+                  : "text-[#B54B47] font-bold"
+                : isSelected && !noteMode
+                  ? "text-[#302064] font-extrabold"
+                  : isGiven
+                    ? isDark
+                      ? "text-[#F6F3E9] font-extrabold"
+                      : "text-[#302064] font-extrabold"
+                    : traceStep
+                      ? isDark
+                        ? "text-[#9DC093] font-bold"
+                        : "text-[#577150] font-bold"
+                      : isDark
+                        ? "text-[#FFC43D] font-bold"
+                        : "text-[#49377D] font-semibold";
 
               return (
                 <button
                   key={key}
                   type="button"
                   onClick={(e) => onCellClick(r, c, e.ctrlKey || e.metaKey)}
-                  className={`relative flex items-center justify-center transition-colors duration-150 focus:outline-none ${bgClass} ${clusterRingClass} ${borderRight} ${borderBottom} ${
+                  className={`relative flex items-center justify-center transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#302064] ${bgClass} ${borderRight} ${borderBottom} ${
                     traceStep ? "collapse-flash" : ""
-                  } ${isLight ? "hover:bg-sky-200/70" : "hover:bg-slate-700/80"}`}
+                  } ${
+                    !isSelected && !isConflict
+                      ? isDark
+                        ? "hover:bg-[#3A305C]"
+                        : "hover:bg-[#FFF8E2]"
+                      : ""
+                  }`}
                   aria-label={`Row ${r + 1} Column ${c + 1}`}
                 >
-                  {/* Active cluster qubit pill */}
+                  {/* Active cluster qubit badge */}
                   {qIdx !== undefined && (
                     <span
-                      className="absolute top-0.5 left-0.5 z-20 rounded px-1 text-[8px] sm:text-[9px] font-bold leading-tight text-slate-950 font-mono"
-                      style={{ backgroundColor: activeColor }}
+                      className="absolute top-0.5 left-0.5 z-20 rounded-md px-1 py-0.2 text-[8px] sm:text-[9px] font-bold leading-tight font-heading shadow-xs border border-black/10"
+                      style={{
+                        backgroundColor: activeBadgeBg,
+                        color: activeBadgeText,
+                      }}
                     >
                       q{qIdx}
                     </span>
@@ -267,31 +309,13 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
 
                   {/* Draft pick index badge in Manual mode */}
                   {entanglementMode === "manual" && dIdx !== undefined && (
-                    <span className="absolute bottom-0.5 right-0.5 z-20 rounded bg-violet-400 px-1 text-[8px] sm:text-[9px] font-bold leading-tight text-slate-950 font-mono">
+                    <span className="absolute bottom-0.5 right-0.5 z-20 rounded-md bg-[#49377D] px-1 py-0.2 text-[8px] sm:text-[9px] font-bold leading-tight text-white font-heading">
                       +{dIdx}
                     </span>
                   )}
 
                   {val !== 0 ? (
-                    <span
-                      className={`${valueTextSizeClass} font-bold font-mono ${
-                        isConflict
-                          ? isLight
-                            ? "text-rose-700"
-                            : "text-rose-400"
-                          : isGiven
-                            ? isLight
-                              ? "text-slate-900"
-                              : "text-slate-100"
-                            : traceStep
-                              ? isLight
-                                ? "text-emerald-700"
-                                : "text-emerald-300"
-                              : isLight
-                                ? "text-sky-700"
-                                : "text-cyan-300"
-                      }`}
-                    >
+                    <span className={`${valueTextSizeClass} font-heading tracking-tight select-none ${textClass}`}>
                       {valueToSymbol(val, size)}
                     </span>
                   ) : (
@@ -308,15 +332,13 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                         return (
                           <span
                             key={sym}
-                            className={`${noteTextSizeClass} font-mono ${
+                            className={`${noteTextSizeClass} font-sans ${
                               active
                                 ? isSelected
-                                  ? isLight
-                                    ? "text-amber-800 font-bold"
-                                    : "text-amber-200 font-bold"
-                                  : isLight
-                                    ? "text-amber-700 font-bold"
-                                    : "text-amber-300 font-bold"
+                                  ? "text-[#302064] font-bold"
+                                  : isDark
+                                    ? "text-[#FFC43D] font-semibold"
+                                    : "text-[#49377D] font-semibold"
                                 : "text-transparent"
                             }`}
                           >
@@ -332,23 +354,13 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           )}
         </div>
 
-        {/* SVG Entanglement Tether Overlay */}
+        {/* Clean, Non-Neon SVG Entanglement Tether Overlay */}
         {showTethers && (
           <svg
             viewBox={`0 0 ${size * 100} ${size * 100}`}
-            className="pointer-events-none absolute inset-0 w-full h-full z-10"
+            className="pointer-events-none absolute inset-0 w-full h-full z-10 p-2.5 sm:p-3.5"
           >
-            <defs>
-              <filter id="tetherGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="4" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            {/* All saved clusters (both Auto and Manual lists) stay visibly tethered */}
+            {/* Inactive clusters: thin soft lavender connection lines */}
             {clusters
               .filter(
                 (cl) =>
@@ -357,9 +369,8 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               )
               .map((cl) => {
                 if (cl.cells.length < 2) return null;
-                const color = STATE_COLORS[cl.state_type];
                 return (
-                  <g key={`bg-${cl.id}`} opacity={0.5}>
+                  <g key={`bg-${cl.id}`} opacity={0.55}>
                     {cl.cells.slice(0, -1).map((cell, idx) => {
                       const next = cl.cells[idx + 1];
                       const x1 = cell.col * 100 + 50;
@@ -373,9 +384,10 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                           y1={y1}
                           x2={x2}
                           y2={y2}
-                          stroke={color}
-                          strokeWidth={3.5}
-                          strokeDasharray="7 5"
+                          stroke={isDark ? "#9F93C2" : "#A799CC"}
+                          strokeWidth={2.5}
+                          strokeDasharray="6 5"
+                          strokeLinecap="round"
                         />
                       );
                     })}
@@ -384,21 +396,22 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                         key={`bg-node-${idx}`}
                         cx={cell.col * 100 + 50}
                         cy={cell.row * 100 + 50}
-                        r={30}
+                        r={28}
                         fill="none"
-                        stroke={color}
-                        strokeWidth={2}
-                        strokeOpacity={0.55}
+                        stroke={isDark ? "#9F93C2" : "#A799CC"}
+                        strokeWidth={1.75}
+                        strokeOpacity={0.65}
                       />
                     ))}
                   </g>
                 );
               })}
 
+            {/* Active Entangled Cluster: crisp curved vector paths */}
             {activeCluster &&
               activeCluster.cells.length >= 2 &&
               activeCluster.cells.every((c) => c.row < size && c.col < size) && (
-              <g filter="url(#tetherGlow)" className="tether-animate">
+              <g className="tether-animate">
                 {activeCluster.cells.map((cell, idx) => {
                   const x1 = cell.col * 100 + 50;
                   const y1 = cell.row * 100 + 50;
@@ -426,9 +439,9 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                       d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`}
                       fill="none"
                       stroke={activeColor}
-                      strokeWidth={5.5}
+                      strokeWidth={3.5}
                       strokeLinecap="round"
-                      strokeDasharray={activeCluster.state_type === "W" ? "10 6" : undefined}
+                      strokeDasharray={activeCluster.state_type === "W" ? "9 6" : undefined}
                     />
                   );
                 })}
@@ -438,16 +451,17 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                     key={`node-${idx}`}
                     cx={cell.col * 100 + 50}
                     cy={cell.row * 100 + 50}
-                    r={36}
+                    r={34}
                     fill="none"
                     stroke={activeColor}
-                    strokeWidth={3.5}
+                    strokeWidth={2.5}
                     strokeOpacity={0.9}
                   />
                 ))}
               </g>
             )}
 
+            {/* Single empty cell superposition ring */}
             {activeCluster &&
               activeCluster.cells.length === 1 &&
               activeCluster.cells[0].row < size &&
@@ -455,18 +469,17 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               <circle
                 cx={activeCluster.cells[0].col * 100 + 50}
                 cy={activeCluster.cells[0].row * 100 + 50}
-                r={40}
+                r={36}
                 fill="none"
-                stroke={STATE_COLORS.SUPERPOSITION}
-                strokeWidth={4}
-                strokeDasharray="8 5"
-                filter="url(#tetherGlow)"
+                stroke="#D49A35"
+                strokeWidth={3}
+                strokeDasharray="7 5"
               />
             )}
 
             {/* Draft manual selection preview */}
             {entanglementMode === "manual" && manualCells.length >= 2 && (
-              <g filter="url(#tetherGlow)">
+              <g>
                 {manualCells.slice(0, -1).map((cell, idx) => {
                   const next = manualCells[idx + 1];
                   return (
@@ -476,9 +489,10 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                       y1={cell.row * 100 + 50}
                       x2={next.col * 100 + 50}
                       y2={next.row * 100 + 50}
-                      stroke="#A78BFA"
-                      strokeWidth={4.5}
-                      strokeDasharray="6 6"
+                      stroke="#786A9F"
+                      strokeWidth={3}
+                      strokeDasharray="6 5"
+                      strokeLinecap="round"
                     />
                   );
                 })}
@@ -488,21 +502,29 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
         )}
       </div>
 
-      {/* Sudoku Tools Toolbar */}
-      <div className="flex flex-wrap items-center justify-center gap-1.5 w-full max-w-[504px]">
+      {/* Tactile Tools Toolbar */}
+      <div className="flex flex-wrap items-center justify-center gap-2 w-full max-w-[520px] px-1">
         <Tooltip text={t.tip_btn_notes} position="top">
           <button
             type="button"
             onClick={onToggleNoteMode}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all active:translate-y-[1px] ${
               noteMode
-                ? "border-amber-400 bg-amber-500/20 text-amber-200 shadow-sm"
-                : "border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400/60"
+                ? "bg-[#FFC43D] border-[#E5A923] text-[#302064] shadow-[0_2px_0_#E5A923]"
+                : "bg-[var(--surface-primary)] border-[var(--border-warm)] text-[var(--plum-deep)] hover:bg-[var(--surface-secondary)] shadow-[0_2px_0_var(--border-subtle)]"
             }`}
-            title={t.tip_btn_notes}
           >
             <Pencil className="w-3.5 h-3.5" />
-            {t.btn_notes_mode} {noteMode ? "ON" : "OFF"}
+            <span>{t.btn_notes_mode}</span>
+            <span
+              className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                noteMode
+                  ? "bg-[#302064] text-[#FFFEFA]"
+                  : "bg-[var(--surface-secondary)] text-[var(--text-secondary)]"
+              }`}
+            >
+              {noteMode ? "ON" : "OFF"}
+            </span>
           </button>
         </Tooltip>
 
@@ -510,11 +532,10 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           <button
             type="button"
             onClick={onAutoFillNotes}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 hover:border-cyan-400 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition"
-            title={t.tip_btn_auto_notes}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] hover:bg-[var(--surface-secondary)] px-3 py-2 text-xs font-semibold text-[var(--plum-deep)] shadow-[0_2px_0_var(--border-subtle)] transition-all active:translate-y-[1px]"
           >
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-            {t.btn_auto_notes}
+            <Sparkles className="w-3.5 h-3.5 text-[var(--plum-secondary)]" />
+            <span>{t.btn_auto_notes}</span>
           </button>
         </Tooltip>
 
@@ -522,11 +543,10 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           <button
             type="button"
             onClick={onClearAllNotes}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 hover:border-rose-400 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition"
-            title={t.tip_btn_clear_notes}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] hover:bg-[#FBEAE9] hover:border-[#C86D69] px-3 py-2 text-xs font-semibold text-[var(--plum-deep)] hover:text-[#B54B47] shadow-[0_2px_0_var(--border-subtle)] transition-all active:translate-y-[1px]"
           >
-            <Eraser className="w-3.5 h-3.5 text-rose-400" />
-            {t.btn_clear_notes}
+            <Eraser className="w-3.5 h-3.5 text-[#C86D69]" />
+            <span>{t.btn_clear_notes}</span>
           </button>
         </Tooltip>
 
@@ -534,21 +554,20 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           <button
             type="button"
             onClick={onToggleTethers}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all active:translate-y-[1px] ${
               showTethers
-                ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                : "border-slate-700 bg-slate-900 text-slate-400"
+                ? "bg-[var(--surface-secondary)] border-[#786A9F] text-[var(--plum-deep)] shadow-[0_2px_0_#786A9F]"
+                : "bg-[var(--surface-primary)] border-[var(--border-warm)] text-[var(--text-secondary)] hover:text-[var(--plum-deep)] shadow-[0_2px_0_var(--border-subtle)]"
             }`}
-            title={t.tip_btn_tethers}
           >
             <Network className="w-3.5 h-3.5" />
-            {t.btn_tethers}
+            <span>{t.btn_tethers}</span>
           </button>
         </Tooltip>
       </div>
 
-      {/* Primary Symbol Pad */}
-      <div className={`flex flex-wrap items-center justify-center gap-1.5 w-full ${boardMaxWidthClass}`}>
+      {/* Tactile Primary Symbol Keypad */}
+      <div className={`flex flex-nowrap items-center justify-center gap-1.5 w-full ${boardMaxWidthClass} px-1 overflow-x-auto pb-1`}>
         {symbols.map((sym, idx) => {
           const d = idx + 1;
           const remaining = Math.max(0, size - digitCounts[d]);
@@ -560,23 +579,27 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               type="button"
               onClick={() => onDigitInput(d)}
               disabled={!selectedCell || done}
-              className={`relative ${size > 9 ? "w-8 h-9 text-xs" : "w-10 h-11 text-base"} rounded-lg border font-mono transition flex flex-col items-center justify-center ${
+              className={`relative ${
+                size > 9 ? "w-8 sm:w-9 h-10 text-xs" : "w-9 sm:w-11 h-11 sm:h-12 text-sm sm:text-base"
+              } shrink-0 rounded-xl border font-heading transition-all duration-150 flex flex-col items-center justify-center active:translate-y-[1px] ${
                 isNotedInSelected
-                  ? isLight
-                    ? "border-amber-500 bg-amber-300 text-slate-950 font-bold ring-2 ring-amber-400/70"
-                    : "border-amber-300 bg-amber-400 text-slate-950 font-bold ring-2 ring-amber-300/70"
-                  : isLight
-                    ? "border-slate-300 bg-white text-slate-900 font-semibold hover:border-sky-500 hover:bg-sky-50"
-                    : "border-slate-700 bg-slate-900/90 text-slate-100 font-semibold hover:border-cyan-400 hover:bg-cyan-950/50"
-              } disabled:opacity-35 disabled:cursor-not-allowed`}
+                  ? "border-[#E5A923] bg-[#FFC43D] text-[#302064] font-extrabold shadow-[0_2px_0_#E5A923]"
+                  : done
+                    ? "border-[var(--border-subtle)] bg-[var(--surface-secondary)] text-[var(--text-muted)] opacity-50 cursor-not-allowed"
+                    : "border-[var(--border-warm)] bg-[var(--surface-primary)] text-[var(--plum-deep)] font-bold hover:bg-[var(--gold-soft)] hover:border-[#E5A923] shadow-[0_2px_0_var(--border-warm)]"
+              } disabled:cursor-not-allowed`}
             >
               <span className="leading-none">{sym}</span>
               <span
-                className={`text-[9px] leading-none mt-0.5 ${
-                  isNotedInSelected ? "text-slate-900 font-bold" : "text-slate-400"
+                className={`text-[9px] leading-none mt-1 font-sans font-semibold ${
+                  isNotedInSelected
+                    ? "text-[#302064]"
+                    : done
+                      ? "text-[#718A69]"
+                      : "text-[var(--text-muted)]"
                 }`}
               >
-                {remaining}
+                {done ? <Check className="w-2.5 h-2.5 inline stroke-[3]" /> : remaining}
               </span>
             </button>
           );
@@ -585,7 +608,9 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           type="button"
           onClick={() => onDigitInput(0)}
           disabled={!selectedCell}
-          className={`px-3 ${size > 9 ? "h-9" : "h-11"} rounded-lg border border-slate-700 bg-slate-900/90 text-slate-300 text-xs font-medium hover:border-rose-400 hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed transition`}
+          className={`px-3 sm:px-3.5 ${
+            size > 9 ? "h-10" : "h-11 sm:h-12"
+          } shrink-0 rounded-xl border border-[var(--border-warm)] bg-[var(--surface-secondary)] text-[var(--plum-deep)] hover:bg-[#FBEAE9] hover:border-[#C86D69] hover:text-[#B54B47] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-150 shadow-[0_2px_0_var(--border-warm)] active:translate-y-[1px]`}
         >
           {t.btn_clear_cell}
         </button>

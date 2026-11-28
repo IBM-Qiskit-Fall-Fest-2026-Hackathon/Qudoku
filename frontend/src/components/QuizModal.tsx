@@ -44,17 +44,19 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-slate-700 bg-[#0F1629] p-5 sm:p-6 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#302064]/35 backdrop-blur-[2px] p-4">
+      <div className="w-full max-w-xl warm-card-elevated rounded-2xl p-5 sm:p-6 space-y-4 text-[var(--text-primary)]">
+        <div className="flex items-center justify-between border-b border-[var(--divider)] pb-3">
           <div className="flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-violet-400" />
-            <h2 className="text-lg font-bold text-slate-100">{t.quiz_title}</h2>
+            <HelpCircle className="w-5 h-5 text-[var(--plum-secondary)]" />
+            <h2 className="text-lg font-extrabold text-[var(--plum-deep)] font-heading">
+              {t.quiz_title}
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded-xl p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--plum-deep)] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -62,22 +64,24 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
 
         {finished ? (
           <div className="py-6 text-center space-y-4">
-            <Award className="w-14 h-14 text-amber-400 mx-auto" />
-            <div className="text-2xl font-bold text-slate-100">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--gold-soft)] border border-[#E5A923] flex items-center justify-center mx-auto">
+              <Award className="w-8 h-8 text-[#302064]" />
+            </div>
+            <div className="text-2xl font-extrabold text-[var(--plum-deep)] font-heading">
               {t.quiz_score}: {score} / {QUIZ_QUESTIONS.length}
             </div>
             <div className="flex justify-center gap-3">
               <button
                 type="button"
                 onClick={handleRestart}
-                className="rounded-xl bg-cyan-500 hover:bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950 transition"
+                className="btn-tactile-primary rounded-xl px-4 py-2 text-sm font-extrabold"
               >
                 {t.quiz_restart}
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition"
+                className="rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] px-4 py-2 text-sm font-semibold text-[var(--plum-deep)] hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 {t.quiz_close}
               </button>
@@ -85,7 +89,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
+            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-heading font-semibold">
               <span>
                 {index + 1} / {QUIZ_QUESTIONS.length}
               </span>
@@ -94,7 +98,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
               </span>
             </div>
 
-            <p className="text-sm sm:text-base font-semibold text-slate-100 leading-relaxed">
+            <p className="text-sm sm:text-base font-bold text-[var(--plum-deep)] leading-relaxed font-heading">
               {t[q.questionKey]}
             </p>
 
@@ -103,14 +107,14 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
                 const isChosen = selected === optIdx;
                 const isCorrect = optIdx === q.correctIndex;
                 let cls =
-                  "border-slate-700 bg-slate-900/80 text-slate-200 hover:border-cyan-400/60";
+                  "border-[var(--border-warm)] bg-[var(--bg-main)] text-[var(--text-primary)] hover:border-[#49377D]";
                 if (selected !== null) {
                   if (isCorrect) {
-                    cls = "border-emerald-400 bg-emerald-950/40 text-emerald-200";
+                    cls = "border-[#718A69] bg-[#EAF1E8] text-[#3F533A] font-semibold";
                   } else if (isChosen) {
-                    cls = "border-rose-400 bg-rose-950/40 text-rose-200";
+                    cls = "border-[#C86D69] bg-[#FBEAE9] text-[#9A3A36]";
                   } else {
-                    cls = "border-slate-800 bg-slate-900/40 text-slate-500";
+                    cls = "border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-muted)]";
                   }
                 }
                 return (
@@ -118,14 +122,14 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
                     key={optKey}
                     type="button"
                     onClick={() => handleSelect(optIdx)}
-                    className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm transition ${cls}`}
+                    className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors ${cls}`}
                   >
                     <span>{t[optKey]}</span>
                     {selected !== null && isCorrect && (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#718A69] shrink-0" />
                     )}
                     {selected !== null && isChosen && !isCorrect && (
-                      <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                      <XCircle className="w-4 h-4 text-[#C86D69] shrink-0" />
                     )}
                   </button>
                 );
@@ -133,7 +137,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
             </div>
 
             {selected !== null && (
-              <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-3 text-xs text-cyan-200">
+              <div className="rounded-xl border border-[var(--border-warm)] bg-[var(--bg-main)] p-3 text-xs text-[var(--text-primary)]">
                 {t[q.explanationKey]}
               </div>
             )}
@@ -143,7 +147,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ open, onClose, t }) => {
                 type="button"
                 onClick={handleNext}
                 disabled={selected === null}
-                className="rounded-xl bg-gradient-to-r from-cyan-400 to-violet-400 disabled:opacity-40 px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 transition"
+                className="btn-tactile-primary rounded-xl disabled:opacity-40 px-4 py-2 text-xs sm:text-sm font-extrabold"
               >
                 {t.quiz_next}
               </button>

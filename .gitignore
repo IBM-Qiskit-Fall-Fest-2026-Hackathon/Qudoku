@@ -28,3 +28,10 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# AI Agent Skills & Temp Files
+.agents/
+*.tmp
+current_design.png
+
+

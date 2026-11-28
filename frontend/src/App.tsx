@@ -16,6 +16,7 @@ import {
   Sun,
   Undo2,
   Upload,
+  X,
 } from "lucide-react";
 import { api } from "./api/client";
 import { ImportPuzzleModal } from "./components/ImportPuzzleModal";
@@ -97,17 +98,18 @@ export function App() {
   const [state, dispatch] = useReducer(boardReducer, initialQudokuState);
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
-      return window.localStorage.getItem("qudoku_theme") === "light" ? "light" : "dark";
+      return window.localStorage.getItem("qudoku_theme_v2") === "dark" ? "dark" : "light";
     } catch {
-      return "dark";
+      return "light";
     }
   });
   const [lang, setLang] = useState<Language>("en");
 
   useEffect(() => {
+    document.documentElement.classList.toggle("dark-theme", theme === "dark");
     document.documentElement.classList.toggle("light-theme", theme === "light");
     try {
-      window.localStorage.setItem("qudoku_theme", theme);
+      window.localStorage.setItem("qudoku_theme_v2", theme);
     } catch {
       // ignore storage errors
     }
@@ -570,138 +572,138 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col">
-      {/* Top Navbar */}
-      <header className="border-b border-slate-800/90 bg-[#0B1120]/90 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex flex-col font-sans select-none qudoku-app transition-colors duration-200">
+      {/* Top Warm Ivory Navigation */}
+      <header className="border-b border-[var(--divider)] bg-[var(--surface-elevated)] sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* Brand */}
           <button
             type="button"
             onClick={() => setActiveView("sandbox")}
-            className="flex items-center gap-3 text-left focus:outline-none group"
+            className="flex items-center gap-3 text-left focus:outline-none group cursor-pointer"
             title={t.btn_back_to_board}
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
-              <Atom className="w-5 h-5 text-slate-950" />
+            <div className="w-10 h-10 rounded-xl bg-[#FFC43D] border border-[#E5A923] shadow-[0_2px_0_#E5A923] flex items-center justify-center group-hover:translate-y-[-1px] transition-transform duration-150">
+              <Atom className="w-5 h-5 text-[#302064]" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                {t.app_title}
-              </h1>
-              <p className="text-[11px] sm:text-xs text-slate-400">{t.app_subtitle}</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-extrabold tracking-tight text-[var(--plum-deep)] font-heading">
+                  {t.app_title}
+                </h1>
+                <span className="hidden sm:inline-block rounded-lg bg-[var(--bg-secondary)] px-2 py-0.5 text-[11px] font-semibold text-[var(--plum-secondary)]">
+                  Qiskit 2.6
+                </span>
+              </div>
+              <p className="text-xs font-medium text-[var(--text-secondary)]">
+                {t.app_subtitle}
+              </p>
             </div>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Clean Central Navigation */}
+          <nav
+            aria-label="Primary Navigation"
+            className="flex items-center p-1 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveView("sandbox")}
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 ${
+                activeView === "sandbox"
+                  ? "bg-[var(--surface-primary)] text-[var(--plum-deep)] shadow-sm"
+                  : "text-[var(--text-secondary)] hover:text-[var(--plum-deep)]"
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-[#E5A923]" />
+              <span>Sandbox</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView("lessons")}
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 ${
+                activeView === "lessons"
+                  ? "bg-[var(--surface-primary)] text-[var(--plum-deep)] shadow-sm"
+                  : "text-[var(--text-secondary)] hover:text-[var(--plum-deep)]"
+              }`}
+            >
+              <BookOpen className="w-4 h-4 text-[var(--plum-secondary)]" />
+              <span>{t.btn_lessons}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView("quiz")}
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 ${
+                activeView === "quiz"
+                  ? "bg-[var(--surface-primary)] text-[var(--plum-deep)] shadow-sm"
+                  : "text-[var(--text-secondary)] hover:text-[var(--plum-deep)]"
+              }`}
+            >
+              <HelpCircle className="w-4 h-4 text-[var(--plum-muted)]" />
+              <span>{t.btn_quiz}</span>
+            </button>
+          </nav>
+
+          {/* Right Action & Utilities Cluster */}
+          <div className="flex items-center gap-2">
             <Tooltip text={t.tip_btn_import} position="bottom">
               <button
                 type="button"
                 onClick={() => setImportOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-1.5 text-xs font-semibold text-amber-200 transition"
-                title={t.tip_btn_import}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] hover:bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-semibold text-[var(--plum-deep)] transition-colors shadow-xs active:translate-y-[1px]"
               >
-                <Upload className="w-4 h-4" />
-                {t.btn_import}
+                <Upload className="w-4 h-4 text-[var(--plum-secondary)]" />
+                <span className="hidden md:inline">{t.btn_import}</span>
               </button>
             </Tooltip>
+
             <Tooltip text={t.tip_btn_session_games} position="bottom">
               <button
                 type="button"
                 onClick={() => setSessionOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition"
-                title={t.tip_btn_session_games}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] hover:bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-semibold text-[var(--plum-deep)] transition-colors shadow-xs active:translate-y-[1px]"
               >
-                <History className="w-4 h-4" />
-                {t.btn_session_games} ({Object.keys(sessionGames).length})
+                <History className="w-4 h-4 text-[var(--plum-secondary)]" />
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 rounded-md bg-[#FFC43D] border border-[#E5A923] px-1.5 text-[11px] font-heading font-extrabold text-[#302064] leading-none">
+                  {Object.keys(sessionGames).length}
+                </span>
               </button>
             </Tooltip>
-            <Tooltip text={t.tip_btn_lessons} position="bottom">
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveView((v) => (v === "lessons" ? "sandbox" : "lessons"))
-                }
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                  activeView === "lessons"
-                    ? "border-cyan-400 bg-cyan-400/25 text-white ring-1 ring-cyan-400/60"
-                    : "border-cyan-500/40 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200"
-                }`}
-                title={t.tip_btn_lessons}
-              >
-                <BookOpen className="w-4 h-4" />
-                {t.btn_lessons}
-              </button>
-            </Tooltip>
-            <Tooltip text={t.tip_btn_quiz} position="bottom">
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveView((v) => (v === "quiz" ? "sandbox" : "quiz"))
-                }
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                  activeView === "quiz"
-                    ? "border-violet-400 bg-violet-400/25 text-white ring-1 ring-violet-400/60"
-                    : "border-violet-500/40 bg-violet-500/15 hover:bg-violet-500/25 text-violet-200"
-                }`}
-                title={t.tip_btn_quiz}
-              >
-                <HelpCircle className="w-4 h-4" />
-                {t.btn_quiz}
-              </button>
-            </Tooltip>
+
+            {/* Theme Toggle */}
             <Tooltip text={t.tip_theme} position="bottom">
               <button
                 type="button"
-                onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-amber-400 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition"
-                title={t.tip_theme}
+                onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
+                className="p-2 rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] hover:bg-[var(--bg-secondary)] text-[var(--plum-deep)] transition-colors shadow-xs active:translate-y-[1px]"
                 aria-label={t.tip_theme}
               >
-                {theme === "dark" ? (
-                  <>
-                    <Sun className="w-3.5 h-3.5 text-amber-300" />
-                    <span className="hidden sm:inline">{t.theme_light}</span>
-                  </>
+                {theme === "light" ? (
+                  <Moon className="w-4 h-4 text-[var(--plum-secondary)]" />
                 ) : (
-                  <>
-                    <Moon className="w-3.5 h-3.5 text-violet-400" />
-                    <span className="hidden sm:inline">{t.theme_dark}</span>
-                  </>
+                  <Sun className="w-4 h-4 text-[#FFC43D]" />
                 )}
               </button>
             </Tooltip>
+
+            {/* Language Dropdown */}
             <Tooltip text={t.tip_language} position="bottom">
-              <div className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1">
-                <Globe className="w-3.5 h-3.5 text-slate-400" />
+              <div className="flex items-center gap-1.5 rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] px-2.5 py-1.5 shadow-xs">
+                <Globe className="w-4 h-4 text-[var(--plum-secondary)] shrink-0" />
                 <select
                   value={lang}
                   onChange={(e) => setLang(e.target.value as Language)}
                   aria-label={t.language_label}
-                  className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none"
+                  className="bg-transparent text-xs font-semibold text-[var(--plum-deep)] focus:outline-none cursor-pointer"
                 >
-                  <option value="en" className="bg-slate-900">
-                    English
-                  </option>
-                  <option value="hi" className="bg-slate-900">
-                    हिन्दी (Hindi)
-                  </option>
-                  <option value="gu" className="bg-slate-900">
-                    ગુજરાતી (Gujarati)
-                  </option>
-                  <option value="mr" className="bg-slate-900">
-                    मराठी (Marathi)
-                  </option>
-                  <option value="kn" className="bg-slate-900">
-                    ಕನ್ನಡ (Kannada)
-                  </option>
-                  <option value="ta" className="bg-slate-900">
-                    தமிழ் (Tamil)
-                  </option>
-                  <option value="te" className="bg-slate-900">
-                    తెలుగు (Telugu)
-                  </option>
-                  <option value="bn" className="bg-slate-900">
-                    বাংলা (Bengali)
-                  </option>
+                  <option value="en" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">English (EN)</option>
+                  <option value="hi" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">हिन्दी (HI)</option>
+                  <option value="gu" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">ગુજરાતી (GU)</option>
+                  <option value="mr" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">मराठी (MR)</option>
+                  <option value="kn" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">ಕನ್ನಡ (KN)</option>
+                  <option value="ta" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">தமிழ் (TA)</option>
+                  <option value="te" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">తెలుగు (TE)</option>
+                  <option value="bn" className="bg-[var(--surface-primary)] text-[var(--text-primary)]">বাংলা (BN)</option>
                 </select>
               </div>
             </Tooltip>
@@ -725,14 +727,14 @@ export function App() {
           onOpenLessons={() => setActiveView("lessons")}
         />
       ) : (
-      <main className="max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
-        {/* Left Column: Puzzle Controls & Generic Quantum Sudoku Board */}
-        <section className="lg:col-span-6 flex flex-col gap-4 items-center min-w-0">
-          <div className="w-full max-w-[560px] rounded-2xl border border-slate-800 bg-[#0F1629]/90 p-3.5 space-y-3">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 flex-1 min-w-[240px]">
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start flex-1">
+        {/* Left Column: Puzzle Controls & Central Quantum Sudoku Board */}
+        <section className="lg:col-span-6 flex flex-col gap-5 items-center min-w-0">
+          <div className="w-full max-w-[520px] warm-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="flex flex-wrap items-end justify-between gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 flex-1 min-w-[240px]">
                 <div className="sm:col-span-5">
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold tracking-wide uppercase text-[var(--plum-secondary)] mb-1">
                     {t.board_size_label}
                   </label>
                   <select
@@ -740,7 +742,7 @@ export function App() {
                     onChange={(e) =>
                       handleBoardSizeChange(Number(e.target.value) as GridSize)
                     }
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-100"
+                    className="w-full rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--plum-secondary)] focus:outline-none focus:ring-2 focus:ring-[#302064]/15"
                   >
                     {SUPPORTED_SIZES.map((sz) => {
                       const sp = getGridSpec(sz);
@@ -753,13 +755,13 @@ export function App() {
                   </select>
                 </div>
                 <div className="sm:col-span-7">
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold tracking-wide uppercase text-[var(--plum-secondary)] mb-1">
                     {t.tutorial_select_label}
                   </label>
                   <select
                     value={state.puzzle?.id ?? ""}
                     onChange={(e) => handleLoadPuzzle(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-100"
+                    className="w-full rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--plum-secondary)] focus:outline-none focus:ring-2 focus:ring-[#302064]/15 truncate"
                   >
                     {puzzlesForActiveSize.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -776,7 +778,7 @@ export function App() {
                     onClick={() => dispatch({ type: "UNDO" })}
                     disabled={state.past.length === 0}
                     title={t.tip_btn_undo}
-                    className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:border-cyan-400 disabled:opacity-35 transition"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--bg-secondary)] p-2 text-[var(--plum-deep)] disabled:opacity-35 transition-colors active:translate-y-[1px]"
                   >
                     <Undo2 className="w-4 h-4" />
                   </button>
@@ -787,7 +789,7 @@ export function App() {
                     onClick={() => dispatch({ type: "REDO" })}
                     disabled={state.future.length === 0}
                     title={t.tip_btn_redo}
-                    className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:border-cyan-400 disabled:opacity-35 transition"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--bg-secondary)] p-2 text-[var(--plum-deep)] disabled:opacity-35 transition-colors active:translate-y-[1px]"
                   >
                     <Redo2 className="w-4 h-4" />
                   </button>
@@ -801,7 +803,7 @@ export function App() {
                       dispatch({ type: "RESET_PUZZLE" });
                     }}
                     title={t.tip_btn_reset}
-                    className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:border-rose-400 transition"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--status-error-bg)] hover:border-[var(--status-error)] p-2 text-[var(--plum-deep)] hover:text-[var(--status-error-text)] transition-colors active:translate-y-[1px]"
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -811,55 +813,56 @@ export function App() {
                     type="button"
                     onClick={handleHint}
                     title={t.tip_btn_hint}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-2 text-xs font-semibold text-amber-200 transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5A923] bg-[#FFF0C2] hover:bg-[#FFE699] px-3 py-2 text-xs font-bold text-[#302064] shadow-[0_2px_0_#E5A923] transition-all active:translate-y-[1px]"
                   >
-                    <Lightbulb className="w-3.5 h-3.5" />
-                    {t.btn_hint}
+                    <Lightbulb className="w-4 h-4 text-[#302064]" />
+                    <span>{t.btn_hint}</span>
                   </button>
                 </Tooltip>
               </div>
             </div>
 
             {state.puzzle && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
                 {t[state.puzzle.description_key]}
               </p>
             )}
 
-            {/* Status & Timer Badges */}
-            <div className="flex items-center justify-between gap-2 text-[11px] min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span className="rounded-full bg-violet-500/15 border border-violet-500/35 px-2 py-0.5 font-mono font-semibold text-violet-200 whitespace-nowrap">
+            {/* Status & Timer Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs pt-2.5 border-t border-[var(--divider)]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg bg-[var(--bg-secondary)] px-2.5 py-0.5 font-heading font-bold text-[var(--plum-deep)]">
                   {getGridSpec(state.gridSize).label}
                 </span>
+
                 {isSolved ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 font-bold text-emerald-300 whitespace-nowrap">
-                    <CheckCircle2 className="w-3 h-3 shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--status-success-bg)] border border-[var(--status-success)]/40 px-2.5 py-0.5 font-bold text-[var(--status-success-text)]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-success)]" />
                     {t.status_solved}
                   </span>
                 ) : state.valid ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-medium text-emerald-300 whitespace-nowrap">
-                    <CheckCircle2 className="w-3 h-3 shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--status-success-bg)] px-2.5 py-0.5 font-semibold text-[var(--status-success-text)]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-success)]" />
                     {t.status_valid}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 font-semibold text-rose-300 whitespace-nowrap">
-                    <ShieldAlert className="w-3 h-3 shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--status-error-bg)] border border-[var(--status-error)]/50 px-2.5 py-0.5 font-bold text-[var(--status-error-text)]">
+                    <ShieldAlert className="w-3.5 h-3.5 text-[var(--status-error)]" />
                     {t.status_conflict}
                   </span>
                 )}
 
                 {state.uniqueSolution && !isSolved && (
                   <span
-                    className="rounded-full bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 text-cyan-300 whitespace-nowrap"
+                    className="rounded-lg bg-[var(--bg-secondary)] px-2 py-0.5 text-[var(--plum-secondary)] font-semibold text-[11px]"
                     title={t.status_unique}
                   >
                     Unique
                   </span>
                 )}
 
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 border border-slate-700 px-2 py-0.5 font-mono text-slate-300 whitespace-nowrap">
-                  <Clock className="w-3 h-3 text-cyan-400 shrink-0" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-secondary)] px-2.5 py-0.5 font-heading font-semibold text-[var(--text-secondary)]">
+                  <Clock className="w-3.5 h-3.5 text-[var(--plum-muted)]" />
                   {formatTimer(state.elapsedSeconds)}
                 </span>
               </div>
@@ -873,13 +876,13 @@ export function App() {
                     state.board[state.selectedCell.row]?.[state.selectedCell.col] !== 0
                   }
                   title={t.tip_inspect_sup}
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 whitespace-nowrap shrink-0 disabled:opacity-35 disabled:cursor-not-allowed transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 font-semibold text-xs transition-all active:translate-y-[1px] disabled:opacity-40 disabled:cursor-not-allowed ${
                     inspectedSupCluster
-                      ? "bg-amber-400/25 border-amber-300 text-amber-100 ring-1 ring-amber-400/50"
-                      : "bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/25"
+                      ? "bg-[#FFC43D] border-[#E5A923] text-[#302064] shadow-[0_2px_0_#E5A923]"
+                      : "bg-[var(--gold-soft)] border-[#E5A923]/60 text-[var(--plum-deep)] hover:bg-[#FFC43D] hover:text-[#302064]"
                   }`}
                 >
-                  <Sparkles className="w-3 h-3 shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>
                     {state.selectedCell &&
                     state.board[state.selectedCell.row]?.[state.selectedCell.col] === 0
@@ -891,8 +894,15 @@ export function App() {
             </div>
 
             {bannerMsg && (
-              <div className="rounded-lg border border-cyan-500/30 bg-cyan-950/30 px-3 py-1.5 text-xs text-cyan-200">
-                {bannerMsg}
+              <div className="rounded-xl border border-[#D49A35]/40 bg-[var(--gold-soft)] px-3.5 py-2 text-xs font-medium text-[var(--plum-deep)] flex items-center justify-between gap-2">
+                <span>{bannerMsg}</span>
+                <button
+                  type="button"
+                  onClick={() => setBannerMsg(null)}
+                  className="text-[var(--plum-secondary)] hover:text-[var(--plum-deep)]"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
             )}
           </div>
@@ -930,7 +940,7 @@ export function App() {
             t={t}
           />
 
-          <p className="text-[11px] text-slate-500 text-center max-w-[504px]">
+          <p className="text-xs text-[var(--text-secondary)] text-center max-w-[520px]">
             {state.entanglementMode === "auto"
               ? t.board_help_auto
               : t.board_help_manual}
