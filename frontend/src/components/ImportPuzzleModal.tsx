@@ -103,7 +103,6 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
   const runStrictValidationAsync = (targetGrid: number[][]) => {
     setIsValidating(true);
     setShowSolvedGrid(false);
-    // Yield to browser paint so UI never freezes during validation
     window.setTimeout(() => {
       const result = validateSudokuStrict(targetGrid);
       setValidation(result);
@@ -111,7 +110,6 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
     }, 0);
   };
 
-  // Auto-run Strict Mode whenever text changes and parses cleanly
   useEffect(() => {
     if (!open) return;
     if (!rawText.trim()) {
@@ -221,27 +219,32 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
     gridSize >= 12 ? "w-64 h-64 sm:w-72 sm:h-72" : "w-52 h-52";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-700 bg-[#0F1629] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Upload className="w-5 h-5 text-cyan-400" />
-            <h2 className="text-lg font-bold text-slate-100">{t.import_title}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#302064]/35 backdrop-blur-[2px] p-4">
+      <div className="w-full max-w-2xl warm-card-elevated rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto text-[var(--text-primary)]">
+        <div className="flex items-center justify-between border-b border-[var(--divider)] pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-[var(--gold-soft)] border border-[#E5A923]/50 text-[#302064]">
+              <Upload className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold text-[var(--plum-deep)] font-heading">
+                {t.import_title}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">{t.import_subtitle}</p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded-xl p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--plum-deep)] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-xs text-slate-400">{t.import_subtitle}</p>
-
         {/* Grid Size Selector */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-slate-400 mr-1">
+          <span className="text-xs font-semibold text-[var(--plum-secondary)] mr-1">
             Grid Size:
           </span>
           {SUPPORTED_SIZES.map((sz) => {
@@ -252,10 +255,10 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                 key={sz}
                 type="button"
                 onClick={() => handleSizeSwitch(sz)}
-                className={`rounded-lg border px-2.5 py-1 text-[11px] font-mono font-semibold transition ${
+                className={`rounded-xl border px-3 py-1 text-xs font-heading font-bold transition-colors ${
                   active
-                    ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
-                    : "border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+                    ? "border-[#E5A923] bg-[#FFF0C2] text-[#302064]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-secondary)] hover:border-[var(--border-warm)] hover:text-[var(--plum-deep)]"
                 }`}
               >
                 {spec.label}
@@ -266,23 +269,23 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+            <label className="block text-xs font-semibold text-[var(--plum-secondary)] mb-1">
               {t.import_name_label}
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--plum-secondary)] focus:outline-none focus:ring-2 focus:ring-[#302064]/15"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+            <label className="block text-xs font-semibold text-[var(--plum-secondary)] mb-1">
               {t.import_file_label}
             </label>
-            <label className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-cyan-500/50 bg-cyan-950/20 hover:bg-cyan-950/35 px-3 py-2 text-xs font-semibold text-cyan-200 cursor-pointer transition">
-              <FileUp className="w-4 h-4" />
+            <label className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-warm)] bg-[var(--bg-main)] hover:bg-[var(--bg-secondary)] px-3 py-2 text-xs font-semibold text-[var(--plum-deep)] cursor-pointer transition-colors">
+              <FileUp className="w-4 h-4 text-[var(--plum-secondary)]" />
               <span>{t.import_choose_file}</span>
               <input
                 type="file"
@@ -296,7 +299,7 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-[11px] font-medium text-slate-400">
+            <label className="text-xs font-semibold text-[var(--plum-secondary)]">
               {t.import_paste_label}
             </label>
             <button
@@ -307,7 +310,7 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                 setRawText(sample);
                 setTitle("Sample Uploaded Puzzle");
               }}
-              className="text-[11px] text-cyan-300 hover:underline"
+              className="text-xs font-semibold text-[var(--plum-secondary)] hover:text-[var(--plum-deep)] underline underline-offset-2"
             >
               {t.import_use_sample}
             </button>
@@ -323,12 +326,12 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                   ? "Paste 12×12 grid (1-9, A-C, '.' or '0' for empty), 12 space-separated lines, or JSON [[...]]"
                   : "003020600900305001... or rows separated by newlines, or JSON [[...]]"
             }
-            className="w-full rounded-xl border border-slate-700 bg-[#070B14] p-3 font-mono text-xs text-slate-200 focus:border-cyan-400 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--border-warm)] bg-[var(--bg-main)] p-3 font-mono text-xs text-[var(--plum-deep)] focus:border-[var(--plum-secondary)] focus:outline-none focus:ring-2 focus:ring-[#302064]/15"
           />
         </div>
 
         {parseError && (
-          <div className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
+          <div className="flex items-center gap-2 rounded-xl border border-[#C86D69]/50 bg-[#FBEAE9] px-3 py-2 text-xs font-medium text-[#B54B47]">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{parseError}</span>
           </div>
@@ -336,10 +339,10 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
 
         {/* Strict Mode Preview Grid & Validation Status */}
         {!parseError && hasBlankEdits && (
-          <div className="flex flex-col sm:flex-row items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+          <div className="flex flex-col sm:flex-row items-start gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-main)] p-4">
             <div className="space-y-2 shrink-0">
               <div
-                className={`grid border border-slate-500 bg-slate-950 ${previewSizeClass}`}
+                className={`grid border-2 border-[#B8A482] bg-[var(--surface-primary)] rounded-lg overflow-hidden ${previewSizeClass}`}
                 style={{
                   gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
                   gridTemplateRows: `repeat(${gridSize}, minmax(0, 1fr))`,
@@ -356,20 +359,20 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                     const isSolvedFill =
                       showSolvedGrid && grid[r][c] === 0 && val !== 0;
 
-                    let cellCls = "text-slate-100";
+                    let cellCls = "text-[var(--plum-deep)]";
                     if (isConflict) {
                       cellCls =
-                        "bg-rose-600/40 text-rose-100 ring-1 ring-inset ring-rose-400 font-bold";
+                        "bg-[#FBEAE9] text-[#B54B47] ring-1 ring-inset ring-[#C86D69] font-bold";
                     } else if (isAmbiguous) {
                       cellCls =
-                        "bg-amber-500/25 text-amber-200 ring-1 ring-inset ring-amber-400/70";
+                        "bg-[#FFF0C2] text-[#302064] ring-1 ring-inset ring-[#D49A35]";
                     } else if (isSel) {
                       cellCls =
-                        "bg-cyan-900/60 ring-2 ring-inset ring-cyan-400 text-cyan-200";
+                        "bg-[#FFC43D] ring-1 ring-inset ring-[#302064] text-[#302064] font-bold";
                     } else if (isSolvedFill) {
-                      cellCls = "text-emerald-300 font-semibold";
+                      cellCls = "text-[#577150] font-semibold";
                     } else if (val === 0) {
-                      cellCls = "text-slate-600";
+                      cellCls = "text-[var(--text-muted)]";
                     }
 
                     const isBoxRight = c < gridSize - 1 && (c + 1) % boxCols === 0;
@@ -382,13 +385,13 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                         onClick={() => setSelectedPreviewCell({ row: r, col: c })}
                         className={`flex items-center justify-center ${
                           gridSize >= 12 ? "text-[9px]" : "text-[11px]"
-                        } font-mono border-slate-800 ${
+                        } font-heading font-semibold border-[var(--divider)] ${
                           isBoxRight
-                            ? "border-r-2 border-r-slate-500"
+                            ? "border-r-2 border-r-[#B8A482]"
                             : "border-r"
                         } ${
                           isBoxBottom
-                            ? "border-b-2 border-b-slate-500"
+                            ? "border-b-2 border-b-[#B8A482]"
                             : "border-b"
                         } ${cellCls}`}
                       >
@@ -399,7 +402,6 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                 )}
               </div>
 
-              {/* Quick edit pad for fixing conflicts / adding clues to ambiguous cells */}
               {selectedPreviewCell && !showSolvedGrid && (
                 <div className="flex flex-wrap gap-1 w-64 justify-center">
                   {symbols.map((sym, idx) => {
@@ -409,7 +411,7 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                         key={sym}
                         type="button"
                         onClick={() => handleEditPreviewCell(d)}
-                        className="w-6 h-6 rounded border border-slate-700 bg-slate-950 text-[10px] font-mono text-slate-200 hover:border-cyan-400"
+                        className="w-6 h-6 rounded-md border border-[var(--border-warm)] bg-[var(--surface-primary)] text-[10px] font-heading font-bold text-[var(--plum-deep)] hover:bg-[var(--gold-soft)]"
                       >
                         {sym}
                       </button>
@@ -418,7 +420,7 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleEditPreviewCell(0)}
-                    className="w-6 h-6 rounded border border-slate-700 bg-slate-950 text-[10px] font-mono text-slate-200 hover:border-rose-400"
+                    className="w-6 h-6 rounded-md border border-[var(--border-warm)] bg-[var(--surface-primary)] text-[10px] font-heading font-bold text-[#B54B47] hover:bg-[#FBEAE9]"
                   >
                     ×
                   </button>
@@ -428,18 +430,18 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
 
             <div className="space-y-2.5 text-xs flex-1 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-slate-300 font-semibold">
+                <span className="text-[var(--plum-deep)] font-bold">
                   {activeSpec.label} · Givens: {givensCount} / {totalCells}
                 </span>
                 {validation && (
-                  <span className="font-mono text-[11px] text-slate-400">
+                  <span className="font-mono text-[11px] text-[var(--text-secondary)]">
                     MRV Stop-at-2: {validation.durationMs} ms
                   </span>
                 )}
               </div>
 
               {isValidating && (
-                <div className="rounded-lg border border-cyan-500/30 bg-cyan-950/20 px-3 py-2 text-cyan-200">
+                <div className="rounded-xl border border-[var(--border-warm)] bg-[var(--surface-primary)] px-3 py-2 text-[var(--plum-deep)] font-medium">
                   Running Strict Mode solver...
                 </div>
               )}
@@ -448,15 +450,15 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                 <div
                   className={`rounded-xl border p-3 space-y-1.5 ${
                     validation.valid
-                      ? "border-emerald-500/40 bg-emerald-950/25 text-emerald-200"
+                      ? "border-[#718A69]/40 bg-[#EAF1E8] text-[#4D6346]"
                       : validation.status === "multiple_solutions"
-                        ? "border-amber-500/40 bg-amber-950/25 text-amber-200"
-                        : "border-rose-500/40 bg-rose-950/30 text-rose-200"
+                        ? "border-[#D49A35]/40 bg-[#FFF0C2]/70 text-[#6F4C0D]"
+                        : "border-[#C86D69]/40 bg-[#FBEAE9] text-[#B54B47]"
                   }`}
                 >
-                  <div className="flex items-start gap-2 font-semibold">
+                  <div className="flex items-start gap-2 font-bold">
                     {validation.valid ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#718A69] shrink-0 mt-0.5" />
                     ) : (
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     )}
@@ -464,13 +466,13 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                   </div>
 
                   {validation.status === "duplicates" && (
-                    <p className="text-[11px] text-rose-300/90">
+                    <p className="text-[11px] opacity-90">
                       Conflicting cells are highlighted in red. Click a cell to fix it, then click Validate Sudoku Puzzle.
                     </p>
                   )}
 
                   {validation.status === "multiple_solutions" && (
-                    <p className="text-[11px] text-amber-300/90">
+                    <p className="text-[11px] opacity-90">
                       {validation.ambiguousCells.length} ambiguous cell(s) differ between solution #1 and #2 (highlighted in amber). Click any highlighted cell to add a clue.
                     </p>
                   )}
@@ -480,7 +482,7 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowSolvedGrid((s) => !s)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#718A69]/40 bg-white hover:bg-[#F5F9F4] px-2.5 py-1 text-[11px] font-semibold text-[#4D6346] transition"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         {showSolvedGrid ? t.import_hide_solved : t.import_show_solved}
@@ -493,12 +495,12 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
           </div>
         )}
 
-        <div className="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-800">
+        <div className="flex flex-wrap justify-between gap-2 pt-3 border-t border-[var(--divider)]">
           <button
             type="button"
             disabled={!!parseError || !rawText.trim() || isValidating}
             onClick={handleValidateButton}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 hover:bg-cyan-500/25 disabled:opacity-40 px-4 py-2 text-xs font-semibold text-cyan-200 transition"
+            className="btn-tactile-secondary inline-flex items-center gap-1.5 rounded-xl disabled:opacity-40 px-4 py-2 text-xs font-bold"
           >
             <ShieldCheck className="w-4 h-4" />
             {t.import_validate_btn}
@@ -508,7 +510,7 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-primary)] px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--plum-deep)] hover:bg-[var(--bg-secondary)] transition-colors"
             >
               {t.quiz_close}
             </button>
@@ -516,9 +518,9 @@ export const ImportPuzzleModal: React.FC<ImportPuzzleModalProps> = ({
               type="button"
               disabled={!validation || validation.status !== "unique" || isValidating}
               onClick={() => handleLoadPuzzle(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-400 disabled:opacity-40 px-4 py-2 text-xs font-bold text-slate-950 transition"
+              className="btn-tactile-primary inline-flex items-center gap-1.5 rounded-xl disabled:opacity-40 px-4 py-2 text-xs font-extrabold"
             >
-              <Play className="w-3.5 h-3.5" />
+              <Play className="w-3.5 h-3.5 fill-[#302064]" />
               {t.import_load_btn}
             </button>
           </div>
